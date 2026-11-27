@@ -1,0 +1,1 @@
+{"description":"Two LLM personas debate over three rounds through a single Otari gateway endpoint; a third model judges. Built for Mozilla Otari Jam Sesh #1: Fight Night.","license":"MIT","name":"model-fight-night","scripts":{"start":"node server.mjs","test-fight":"node test-fight.mjs"},"type":"module","version":"1.0.0"}

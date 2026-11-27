@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model Fight Night — an Otari arena</title>
+<style>
+  :root{
+    --bg:#0c0e14; --panel:#141824; --panel2:#1a1f30; --line:#262c44;
+    --red:#e5484d; --blue:#3e8ef7; --gold:#f5c542; --text:#eef1f8; --muted:#9aa3bd;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{background:var(--bg); color:var(--text); font-family:"Segoe UI", system-ui, -apple-system, sans-serif; min-height:100vh}
+  .wrap{max-width:980px; margin:0 auto; padding:28px 18px 60px}
+  header{text-align:center; padding:18px 0 8px}
+  .kicker{letter-spacing:.35em; font-size:11px; color:var(--gold); text-transform:uppercase}
+  h1{font-size:44px; font-weight:900; letter-spacing:.02em; margin:6px 0 2px}
+  h1 .r{color:var(--red)} h1 .b{color:var(--blue)}
+  .sub{color:var(--muted); font-size:14px}
+  .sub b{color:var(--text)}
+  .gateway{display:inline-block; margin-top:10px; font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:5px 12px; background:var(--panel)}
+  .gateway .dot{display:inline-block; width:8px; height:8px; border-radius:50%; background:#3fb950; margin-right:6px; vertical-align:1px}
+  .gateway .dot.off{background:var(--red)}
+  .versus{display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:stretch; margin:26px 0 18px}
+  .corner{border-radius:14px; padding:16px; background:var(--panel); border:1px solid var(--line)}
+  .corner.red{border-top:4px solid var(--red)} .corner.blue{border-top:4px solid var(--blue)}
+  .corner h2{font-size:20px; font-weight:800}
+  .corner .stance{font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); margin:2px 0 8px}
+  .corner .model{font-family:ui-monospace, Consolas, monospace; font-size:12px; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:6px 8px; word-break:break-all}
+  .corner .style{font-size:13px; color:var(--muted); margin-top:8px; line-height:1.45}
+  .vs{align-self:center; font-size:26px; font-weight:900; color:var(--gold); border:2px solid var(--gold); border-radius:50%; width:58px; height:58px; display:flex; align-items:center; justify-content:center; background:var(--panel)}
+  .setup{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .setup label{font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted)}
+  .topics{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0}
+  .topic{border:1px solid var(--line); background:var(--panel2); color:var(--text); border-radius:999px; padding:7px 13px; font-size:13px; cursor:pointer}
+  .topic.sel{border-color:var(--gold); color:var(--gold)}
+  .row{display:flex; gap:10px}
+  input[type=text]{flex:1; background:var(--panel2); border:1px solid var(--line); border-radius:10px; color:var(--text); padding:12px 14px; font-size:15px}
+  button.fight{background:var(--gold); color:#191204; border:0; border-radius:10px; padding:12px 22px; font-size:15px; font-weight:800; cursor:pointer}
+  button.fight:disabled{opacity:.45; cursor:wait}
+  .round-banner{text-align:center; font-size:13px; letter-spacing:.3em; color:var(--gold); text-transform:uppercase; margin:26px 0 4px; min-height:18px}
+  .feed{display:flex; flex-direction:column; gap:12px; margin-top:12px}
+  .card{border-radius:12px; padding:14px 16px; background:var(--panel); border:1px solid var(--line); line-height:1.55; font-size:15px; white-space:pre-wrap}
+  .card.red{border-left:5px solid var(--red)} .card.blue{border-left:5px solid var(--blue)}
+  .card .who{font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:6px}
+  .card.thinking{color:var(--muted); font-style:italic}
+  .card.error{border-left:5px solid var(--gold); color:#ffd97a}
+  .scorecard{margin-top:26px; background:var(--panel); border:1px solid var(--gold); border-radius:14px; padding:18px; display:none}
+  .scorecard h3{text-align:center; letter-spacing:.25em; font-size:13px; color:var(--gold); text-transform:uppercase}
+  .winner{text-align:center; font-size:26px; font-weight:900; margin:10px 0 4px}
+  .verdict{color:var(--muted); text-align:center; font-size:14px; line-height:1.55; max-width:640px; margin:0 auto}
+  table{width:100%; border-collapse:collapse; margin-top:14px; font-size:14px}
+  td,th{border:1px solid var(--line); padding:8px 10px; text-align:center}
+  th{color:var(--muted); font-weight:600; letter-spacing:.08em; text-transform:uppercase; font-size:11px}
+  .usage{text-align:center; color:var(--muted); font-size:12px; margin-top:12px; font-family:ui-monospace, Consolas, monospace}
+  footer{text-align:center; color:var(--muted); font-size:12px; margin-top:34px; line-height:1.7}
+  @media (max-width:640px){ .versus{grid-template-columns:1fr} .vs{margin:0 auto} h1{font-size:32px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Mozilla Otari &middot; Jam Sesh #1</div>
+    <h1>MODEL <span class="r">FIGHT</span> <span class="b">NIGHT</span></h1>
+    <p class="sub">Two models. One topic. Three rounds. <b>Every punch thrown through a single Otari endpoint</b> &mdash; the only thing that changes between corners is the model ID.</p>
+    <span class="gateway"><span class="dot" id="gwDot"></span><span id="gwText">connecting to Otari gateway&hellip;</span></span>
+  </header>
+
+  <section class="versus">
+    <div class="corner red">
+      <h2>CRIMSON</h2>
+      <div class="stance">Red corner &middot; argues FOR</div>
+      <div class="model" id="modelA">model A&hellip;</div>
+      <p class="style">A relentless pressure fighter. Opens hard, concedes nothing, turns every rebuttal into a counterpunch.</p>
+    </div>
+    <div class="vs">VS</div>
+    <div class="corner blue">
+      <h2>AZURE</h2>
+      <div class="stance">Blue corner &middot; argues AGAINST</div>
+      <div class="model" id="modelB">model B&hellip;</div>
+      <p class="style">A slick counter-puncher. Picks holes in the other corner&rsquo;s logic, then lands the cleaner, colder argument.</p>
+    </div>
+  </section>
+
+  <section class="setup">
+    <label for="topic">Tonight&rsquo;s motion</label>
+    <div class="topics" id="topics"></div>
+    <div class="row">
+      <input type="text" id="topic" placeholder="&hellip;or type your own motion">
+      <button class="fight" id="fightBtn">START FIGHT</button>
+    </div>
+  </section>
+
+  <div class="round-banner" id="banner"></div>
+  <section class="feed" id="feed"></section>
+
+  <section class="scorecard" id="scorecard">
+    <h3>Judges&rsquo; Scorecard</h3>
+    <div class="winner" id="winner"></div>
+    <p class="verdict" id="verdict"></p>
+    <table><thead><tr><th>Round</th><th>Crimson</th><th>Azure</th><th>Judges&rsquo; note</th></tr></thead><tbody id="scoreRows"></tbody></table>
+    <div class="usage" id="usage"></div>
+  </section>
+
+  <footer>
+    Built for Mozilla Otari &mdash; Developers Wilding Jam Sesh #1: Fight Night.<br>
+    One API key, one base URL, three different models &mdash; routed by <b>Otari</b>, Mozilla AI&rsquo;s open-source gateway.
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const PRESETS = [
+  "Open-weight models will beat frontier models within two years",
+  "AI agents should be allowed to spend real money on their own",
+  "Every developer should self-host their AI stack",
+  "Meetings should be replaced by AI summaries",
+];
+let cfg = null, totalTokens = 0, totalCalls = 0;
+
+PRESETS.forEach((t, i) => {
+  const b = document.createElement("button");
+  b.className = "topic" + (i === 0 ? " sel" : "");
+  b.textContent = t;
+  b.onclick = () => { document.querySelectorAll(".topic").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); $("topic").value = t; };
+  $("topics").appendChild(b);
+});
+$("topic").value = PRESETS[0];
+
+async function loadConfig() {
+  cfg = await (await fetch("/api/config")).json();
+  $("modelA").textContent = cfg.modelA;
+  $("modelB").textContent = cfg.modelB;
+  $("gwText").textContent = cfg.keyConfigured
+    ? `Otari gateway live: ${cfg.gateway} — judge: ${cfg.judgeModel}`
+    : "Otari key not configured on the server — set OTARI_API_KEY";
+  if (!cfg.keyConfigured) $("gwDot").classList.add("off");
+}
+
+async function turn(model, system, user, maxTokens = 800) {
+  const res = await fetch("/api/turn", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model, messages: [{ role: "system", content: system }, { role: "user", content: user }], max_tokens: maxTokens }),
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+  totalCalls++;
+  if (data.usage && data.usage.total_tokens) totalTokens += data.usage.total_tokens;
+  return data.text;
+}
+
+function card(cls, who, text) {
+  const d = document.createElement("div");
+  d.className = "card " + cls;
+  d.innerHTML = "";
+  const w = document.createElement("div"); w.className = "who"; w.textContent = who;
+  const t = document.createElement("div"); t.textContent = text;
+  d.appendChild(w); d.appendChild(t);
+  $("feed").appendChild(d);
+  d.scrollIntoView({ behavior: "smooth", block: "end" });
+  return d;
+}
+
+const SYS_A = `You are CRIMSON, a debater arguing FOR the motion, fighting in a three-round debate called Model Fight Night. Style: relentless pressure fighter — confident, punchy, concrete. Rules: stay under 130 words, no lists, no meta-commentary about being an AI, address your opponent AZURE directly when rebutting. Never break character.`;
+const SYS_B = `You are AZURE, a debater arguing AGAINST the motion, fighting in a three-round debate called Model Fight Night. Style: slick counter-puncher — calm, precise, devastating. Rules: stay under 130 words, no lists, no meta-commentary about being an AI, address your opponent CRIMSON directly when rebutting. Never break character.`;
+const SYS_J = `You are the ringside judge of Model Fight Night, a debate between CRIMSON (for the motion) and AZURE (against). Score each of the 3 rounds 10-9 or 10-10 for rhetoric, evidence and rebuttal quality. Reply with ONLY a JSON object, no markdown fences: {"rounds":[{"a":10,"b":9,"note":"short note"},...3 rounds...],"winner":"CRIMSON" or "AZURE","verdict":"two-sentence verdict"}`;
+
+async function fight() {
+  const topic = $("topic").value.trim();
+  if (!topic || !cfg) return;
+  $("fightBtn").disabled = true;
+  $("feed").innerHTML = ""; $("scorecard").style.display = "none";
+  totalTokens = 0; totalCalls = 0;
+  const transcript = [];
+  try {
+    for (let round = 1; round <= 3; round++) {
+      $("banner").textContent = `— Round ${round} of 3 —`;
+      const phase = round === 1 ? "Opening statements. Make your case."
+        : round === 2 ? "Rebuttal round. Attack the weakest point of your opponent's last speech, then strengthen your case."
+        : "Closing round. Final statement — leave everything in the ring.";
+      const hist = transcript.map(t => `${t.who}: ${t.text}`).join("\n\n") || "(no speeches yet)";
+      let think = card("red thinking", `Crimson · ${cfg.modelA}`, "…in the corner, gloves up…");
+      const aText = await turn(cfg.modelA, SYS_A, `Motion: "${topic}". ${phase}\n\nDebate so far:\n${hist}`);
+      think.remove(); card("red", `Crimson · ${cfg.modelA}`, aText); transcript.push({ who: "CRIMSON", text: aText });
+      const hist2 = transcript.map(t => `${t.who}: ${t.text}`).join("\n\n");
+      think = card("blue thinking", `Azure · ${cfg.modelB}`, "…studying the tape, looking for the opening…");
+      const bText = await turn(cfg.modelB, SYS_B, `Motion: "${topic}". ${phase}\n\nDebate so far:\n${hist2}`);
+      think.remove(); card("blue", `Azure · ${cfg.modelB}`, bText); transcript.push({ who: "AZURE", text: bText });
+    }
+    $("banner").textContent = "— The judges are scoring —";
+    const full = transcript.map(t => `${t.who}: ${t.text}`).join("\n\n");
+    let judged = null;
+    try {
+      const raw = await turn(cfg.judgeModel, SYS_J, `Motion: "${topic}"\n\n${full}`, 900);
+      judged = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
+    } catch (e) { /* fall through to coin-flip free verdict below */ }
+    $("banner").textContent = "— Decision —";
+    $("scorecard").style.display = "block";
+    if (judged && judged.rounds) {
+      $("winner").textContent = `WINNER: ${judged.winner}`;
+      $("verdict").textContent = judged.verdict || "";
+      $("scoreRows").innerHTML = judged.rounds.map((r, i) =>
+        `<tr><td>${i + 1}</td><td>${r.a}</td><td>${r.b}</td><td style="text-align:left">${r.note || ""}</td></tr>`).join("");
+    } else {
+      $("winner").textContent = "SPLIT DECISION";
+      $("verdict").textContent = "The judges' card could not be read — the crowd decides. Read the three rounds and pick your winner.";
+      $("scoreRows").innerHTML = "";
+    }
+    $("usage").textContent = `Fight served entirely through Otari: ${totalCalls} requests · ${totalTokens} tokens · 3 models, 1 endpoint`;
+    $("scorecard").scrollIntoView({ behavior: "smooth" });
+  } catch (e) {
+    card("error", "Referee", `Fight stopped: ${e.message}`);
+  }
+  $("fightBtn").disabled = false;
+}
+
+$("fightBtn").onclick = fight;
+loadConfig();
+</script>
+</body>
+</html>
