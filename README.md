@@ -8,7 +8,7 @@ Every single call — both fighters and the judge — goes through **one Otari g
 
 | Corner | Role | Model (via Otari) |
 | --- | --- | --- |
-| Crimson (red) | Argues FOR the motion | `alibaba/qwen3-235b-a22b-instruct-2507` |
+| Crimson (red) | Argues FOR the motion | `alibaba/qwen3-30b-a3b-instruct-2507` |
 | Azure (blue) | Argues AGAINST the motion | `deepseek/deepseek-v3.2` |
 | The Judge | Scores rounds 10–9, declares the winner | `meta/llama-3.3-70b-instruct` |
 
